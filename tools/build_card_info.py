@@ -5,7 +5,7 @@ tools/riftbound_cards.json  ->  js/card_info.js
 riftbound_cards.json 由 tools/scrape_riftbound_console.js 在官網卡牌圖集頁
 (https://playriftbound.com/zh-tw/card-gallery/) 的 Console 產生。
 
-usage:  python tools/build_card_info.py
+usage:  python tools/build_card_info.py   (js/card_info.js + js/alt_arts.js)
 """
 import json, os, sys
 
@@ -127,3 +127,25 @@ out.append("];\n")
 with open(DST, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(out))
 print("wrote", DST, len(rows), "cards")
+
+# 異圖 (js/alt_arts.js)：基本卡號 -> [[異圖卡號, 中文卡圖檔名, 英文卡圖檔名 (空白 = 同中文)], ...]
+alts = data.get("alts") or {}
+ids_set = set(ids)
+missing = [k for k in alts if k not in ids_set]
+if missing:
+    sys.exit("alt art base not in card list: " + ", ".join(missing))
+ALT_DST = os.path.join(HERE, "..", "js", "alt_arts.js")
+alt_out = ["""/*
+	符文戰場 Riftbound alternate arts (異圖)
+	source: https://playriftbound.com/zh-tw/card-gallery/ (fetched: %s)
+	異圖 = 卡號帶 a / * / SP、超框號碼、或其他系列的重印版 (卡圖不同才收)
+	regenerate: python tools/build_card_info.py
+	基本卡號: [[異圖卡號, 中文卡圖檔名, 英文卡圖檔名 (空白 = 同中文)], ...]
+*/
+const ALT_ARTS = {""" % fetched]
+for k in sorted(alts, key=lambda i: key([i])):
+    alt_out.append("\t" + js(k) + ": " + json.dumps(alts[k], ensure_ascii=False) + ",")
+alt_out.append("};\n")
+with open(ALT_DST, "w", encoding="utf-8", newline="\n") as f:
+    f.write("\n".join(alt_out))
+print("wrote", ALT_DST, len(alts), "cards,", sum(len(v) for v in alts.values()), "alt arts")

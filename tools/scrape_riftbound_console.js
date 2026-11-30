@@ -7,7 +7,7 @@
 	4. 把 riftbound_cards.json 放到 tools/，執行  python tools/build_card_info.py
 
 	- 繁中資料取自目前頁面的 __NEXT_DATA__，英文名／英文能力／英文卡圖另外抓 /en-us/card-gallery/
-	- 異圖 (卡號帶 a / * / SP、或超過系列總數的超框號碼) 不收
+	- 異圖 (卡號帶 a / * / SP、或超過系列總數的超框號碼) 不另收成一張卡，另存在 alts (基本卡號 -> 卡圖不同的其他版本，含其他系列重印)
 	- 同英文名＋副標題＋種類視為同一張卡，取最早系列 (OGN→OGS→SFD→UNL→VEN→RAD) 的一般版
 */
 (async function() {
@@ -57,13 +57,25 @@
 	var groups = {};
 	zh.forEach(function(c) { var k = key(c); (groups[k] = groups[k] || []).push(c); });
 
-	var rows = [];
+	var rows = [], alts = {};
 	Object.keys(groups).forEach(function(k) {
 		var g = groups[k];
 		var bases = g.filter(function(c) { return !isVar(c); });
 		if (!bases.length) bases = g.slice();
 		bases.sort(function(a, b) { return sidx(a.set.value.id) - sidx(b.set.value.id) || a.collectorNumber - b.collectorNumber; });
 		var c = bases[0], e = enById[c.id] || c;
+		// 異圖：同組其他版本中卡圖不同的 (卡號帶 a / * / SP、超框號碼、其他系列重印)
+		var bid = c.publicCode.replace(/\/\d+$/, ''), seen = {};
+		seen[imgFile(c.cardImage && c.cardImage.url)] = 1;
+		g.filter(function(x) { return x !== c; }).sort(function(a, b) {
+			return sidx(a.set.value.id) - sidx(b.set.value.id) || a.collectorNumber - b.collectorNumber || a.publicCode.localeCompare(b.publicCode);
+		}).forEach(function(x) {
+			var zf = imgFile(x.cardImage && x.cardImage.url);
+			if (!zf || seen[zf]) return;
+			seen[zf] = 1;
+			var xe = enById[x.id], ef = xe ? imgFile(xe.cardImage && xe.cardImage.url) : '';
+			(alts[bid] = alts[bid] || []).push([x.publicCode.replace(/\/\d+$/, ''), zf, ef === zf ? '' : ef]);
+		});
 		var sets = [];
 		g.forEach(function(x) { if (sets.indexOf(x.set.value.id) < 0) sets.push(x.set.value.id); });
 		sets.sort(function(a, b) { return sidx(a) - sidx(b); });
@@ -81,7 +93,7 @@
 		]);
 	});
 
-	var payload = { fetched: new Date().toISOString(), source: location.href, rows: rows };
+	var payload = { fetched: new Date().toISOString(), source: location.href, rows: rows, alts: alts };
 	var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
 	var a = document.createElement('a');
 	a.href = URL.createObjectURL(blob);

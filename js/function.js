@@ -69,6 +69,7 @@ const I18N = {
 		img_ng: "IMAGE NOT LOADED", img_none: "NO IMAGE", any_rune: "任意符能", rune_suffix: "符能", exhaust: "橫置",
 		view_tag: "[禁]",
 		env_btn_zh: "🃏 中文版環境", env_btn_en: "🃏 英文版環境", env_title: "切換卡池：中文版環境（{zh}）／英文版環境（全系列）",
+		art_add: "點選卡圖即以該卡圖加入牌組", art_replace: "點選卡圖即替換牌組裡的這一張", art_close: "（點背景或按 Esc 關閉）", i_art: "異圖",
 		t_env: "{name} 不在中文版環境（{sets}）", d_env: "⚠環境外 {n} 張", i_env: "環境", env_out: "中文版環境未收錄", t_envset: "已切換：{env}"
 	},
 	en: {
@@ -94,6 +95,7 @@ const I18N = {
 		img_ng: "IMAGE NOT LOADED", img_none: "NO IMAGE", any_rune: "any rune", rune_suffix: " rune", exhaust: "exhaust",
 		view_tag: "[BAN]",
 		env_btn_zh: "🃏 Chinese pool", env_btn_en: "🃏 English pool", env_title: "Card pool: Chinese release ({zh}) / English release (all sets)",
+		art_add: "Click an art to add the card with that art", art_replace: "Click an art to change this card in the deck", art_close: " (click the background or press Esc to close)", i_art: "Arts",
 		t_env: "{name} is not in the Chinese release ({sets})", d_env: "⚠Out of pool {n}", i_env: "Pool", env_out: "Not in the Chinese release", t_envset: "Switched to: {env}"
 	}
 };
@@ -139,6 +141,7 @@ window.addEventListener('DOMContentLoaded', function() {
 		cardById[cardData[i][ID]] = cardData[i];
 	}
 	buildChampZh();
+	buildArtIndex();
 
 	buildFilterControls();
 	buildDeckSlots();
@@ -372,7 +375,7 @@ function slotImg(zone, idx, w, h)
 {
 	return "<span class=\"deck-wrap\" style=\"margin-top: 0px;\"><img id=\"" + zone + "_" + idx + "\" class=\"deck-slot card\" width=\"" + w + "px\" height=\"" + h + "px\" src=\"img/empty.jpg\" alt=\"\"" +
 		" onmouseover=\"onmouseShow(this, 'deck');\"" +
-		" onclick=\"delDeck('" + zone + "', " + idx + ");\"" +
+		" onclick=\"onSlotClick(event, '" + zone + "', " + idx + ");\"" +
 		" oncontextmenu=\"addDeck(this); return false;\">" +
 		(zone == "main" ? "<span class=\"champ-mark\" id=\"mark_" + idx + "\" style=\"display:none;\">" + T("chosen") + "</span>" : "") +
 		"</span>";
@@ -457,6 +460,10 @@ document.addEventListener('error', function(e) {
 			cardBySrcFile[cardData[i][SRC]] = cardData[i];
 			if(cardData[i][EN_SRC]) cardBySrcFile[cardData[i][EN_SRC]] = cardData[i];
 		}
+		if(typeof ALT_ARTS !== 'undefined') Object.keys(ALT_ARTS).forEach(function(b) {
+			if(!cardById[b]) return;
+			ALT_ARTS[b].forEach(function(a) { cardBySrcFile[a[1]] = cardById[b]; if(a[2]) cardBySrcFile[a[2]] = cardById[b]; });
+		});
 	}
 	var c = cardBySrcFile[file];
 	if(c) img.setAttribute('src', makePlaceholder(c, src.indexOf("or=90") != -1));
@@ -744,6 +751,8 @@ function addDeck(x)
 	if(!id) return;
 	var c = cardById[id];
 	if(!c) return;
+	// 異圖：x.art (選擇視窗) 或 data-art (牌組右鍵 = 同卡圖再加一張)
+	var cc = withArt(c, x.art || (x.getAttribute ? x.getAttribute("data-art") : ""));
 	var zone = zoneOf(c);
 
 	if(!zone) { toast(T("t_token")); return; }
@@ -753,21 +762,21 @@ function addDeck(x)
 
 	if(zone == "legend")
 	{
-		if(legendArr.length && legendArr[0][ID] == c[ID]) return;
-		if(legendArr.length) toast(T("t_legend", { name: cName(c) }));
-		legendArr = [c];
+		if(legendArr.length && legendArr[0][ID] == c[ID] && artId(legendArr[0]) == artId(cc)) return;
+		if(legendArr.length && legendArr[0][ID] != c[ID]) toast(T("t_legend", { name: cName(c) }));
+		legendArr = [cc];
 		sortMain();
 	}
 	else if(zone == "bf")
 	{
 		if(bfArr.length >= BF_MAX) { toast(T("t_bfmax", { n: BF_MAX })); return; }
 		if(countById(bfArr, c[ID]) >= 1) { toast(T("t_bfsame")); return; }
-		bfArr.push(c);
+		bfArr.push(cc);
 	}
 	else if(zone == "rune")
 	{
 		if(runeArr.length >= RUNE_MAX) { toast(T("t_runemax", { n: RUNE_MAX })); return; }
-		runeArr.push(c);
+		runeArr.push(cc);
 		sortRune();
 	}
 	else
@@ -776,7 +785,7 @@ function addDeck(x)
 		var limit = LIMIT_LIST.indexOf(c[ID]) != -1 ? 1 : SAME_ID_MAIN;
 		if(countById(mainArr, c[ID]) >= limit) { toast(T("t_same", { n: limit })); return; }
 		if(isSignature(c) && mainArr.filter(isSignature).length >= SIGNATURE_MAX) { toast(T("t_sig", { n: SIGNATURE_MAX })); return; }
-		mainArr.push(c);
+		mainArr.push(cc);
 		sortMain();
 	}
 
@@ -827,12 +836,12 @@ function renderZone(zone, arr, max)
 		var img = $("#" + zone + "_" + i);
 		if(i < arr.length)
 		{
-			img.attr("src", cardImgSrc(arr[i])).attr("alt", arr[i][ID]).attr("title", fullName(arr[i]));
+			img.attr("src", cardImgSrc(arr[i])).attr("alt", arr[i][ID]).attr("data-art", arr[i][ART] || "").attr("title", fullName(arr[i]) + (arr[i][ART] ? " [" + arr[i][ART] + "]" : ""));
 			banMarkCss(img, arr[i]);
 		}
 		else
 		{
-			img.attr("src", "img/empty.jpg").attr("alt", "").attr("title", "");
+			img.attr("src", "img/empty.jpg").attr("alt", "").attr("data-art", "").attr("title", "");
 			banMarkCss(img, null);
 		}
 	}
@@ -1014,6 +1023,15 @@ function onmouseShow(x, source)
 	else $('#cardinformation').css('margin', '150px 0px 0px 960px');
 
 	var c = cardById[x.alt];
+	previewSlot = null;
+	if(source == 'deck' && x.id)
+	{
+		// 牌組中的卡：用牌組裡那一張 (可能是異圖)
+		var m = x.id.match(/^(legend|bf|rune|main)_(\d+)$/);
+		var arr = m ? zoneArr(m[1]) : [];
+		if(m && +m[2] < arr.length) { c = arr[+m[2]]; previewSlot = { zone: m[1], idx: +m[2] }; }
+	}
+	previewCard = c || null;
 	if(!c)
 	{
 		$("#cardinformation").css("visibility", "hidden");
@@ -1052,7 +1070,9 @@ function showInfotable(c)
 		return;
 	}
 
-	str += infoRow(T("i_id"), escapeHtml(c[ID]));
+	str += infoRow(T("i_id"), escapeHtml(c[ID]) + (c[ART] ? "（" + T("i_art") + " " + escapeHtml(c[ART]) + "）" : ""));
+	var nArts = artsOf(cardById[c[ID]] || c).length;
+	if(nArts > 1) str += infoRow(T("i_art"), "🖼 " + nArts + (LANG == "en" ? " — click the card to choose" : " 種 — 點卡圖選擇"));
 	str += infoRow(T("i_name"), "<b>" + escapeHtml(cName(c)) + "</b>" + (cSub(c) ? "<br>" + escapeHtml(cSub(c)) : ""));
 	if(c[EN_NAME] != c[NAME] || c[EN_SUB] != c[SUB]) str += infoRow(LANG == "en" ? T("i_other") : "英文名", escapeHtml(otherFullName(c)));
 
@@ -1085,7 +1105,9 @@ function showInfotable(c)
 
 	var comment = "";
 	try { comment = localStorage.getItem(c[ID] + COMMENT_SUFFIX) || ""; } catch(e) {}
-	str += "<tr><td colspan='2'><textarea id='comment' placeholder='Comment' style='width: 96%; height: 40px; resize: vertical;' onchange=\"setComment('" + c[ID] + "')\">" + escapeHtml(comment) + "</textarea></td></tr>";
+	str += "<tr><td colspan='2'><textarea id='comment' placeholder='Comment' style='width: 270px; height: 40px; resize: vertical; vertical-align: middle;'>" + escapeHtml(comment) + "</textarea>" +
+		"<button style='vertical-align: middle; margin-left: 6px;' onclick=\"setComment('" + c[ID] + "')\">" + (LANG == "en" ? "Save" : "更新") + "</button>" +
+		"<span id='commentMsg' style='font-size: 12px; color: #2e7d32; margin: 0 0 0 6px;'></span></td></tr>";
 
 	$("#infoTable").html(str);
 }
@@ -1120,7 +1142,10 @@ function setComment(id)
 		var v = $("#comment").val();
 		if(v != "") localStorage.setItem(id + COMMENT_SUFFIX, v);
 		else localStorage.removeItem(id + COMMENT_SUFFIX);
-	} catch(e) {}
+		$("#commentMsg").text((LANG == "en" ? (v != "" ? "Saved" : "Deleted") : (v != "" ? "已儲存" : "已刪除")));
+	} catch(e) {
+		$("#commentMsg").text("Failed");
+	}
 }
 
 /* ========================================================= */
@@ -1216,12 +1241,137 @@ function showList()
 }
 
 /* ========================================================= */
+/*  Alternate arts (異圖)                                     */
+/* ========================================================= */
+
+const ART = 23;		// 牌組裡的卡：選用的異圖卡號 (cardData 本身沒有這欄)
+var artIndex = {};	// 大寫異圖卡號 -> [基本卡號, 異圖卡號, 中文卡圖, 英文卡圖]
+var previewSlot = null;	// 目前預覽的是牌組裡哪一張 {zone, idx}；搜尋結果 = null
+var previewCard = null;
+
+function buildArtIndex()
+{
+	artIndex = {};
+	if(typeof ALT_ARTS === 'undefined') return;
+	Object.keys(ALT_ARTS).forEach(function(base) {
+		ALT_ARTS[base].forEach(function(a) { artIndex[a[0].toUpperCase()] = [base, a[0], a[1], a[2] || a[1]]; });
+	});
+}
+
+// [{id, zh, en}]：一般版在最前
+function artsOf(c)
+{
+	var list = [{ id: c[ID], zh: c[SRC], en: c[EN_SRC] || c[SRC] }];
+	var alts = (typeof ALT_ARTS !== 'undefined' && ALT_ARTS[c[ID]]) || [];
+	alts.forEach(function(a) { list.push({ id: a[0], zh: a[1], en: a[2] || a[1] }); });
+	return list;
+}
+
+function withArt(c, art)
+{
+	if(!c || !art || art == c[ID]) return c;
+	var a = artIndex[String(art).toUpperCase()];
+	if(!a || a[0] != c[ID]) return c;
+	var r = c.slice();
+	r[SRC] = a[2];
+	r[EN_SRC] = a[3];
+	r[ART] = a[1];
+	return r;
+}
+
+function artId(c) { return c[ART] || c[ID]; }
+
+// 牌組代碼的卡號 → 卡 (異圖卡號會還原成該卡並套上卡圖)
+function findCodeCard(code)
+{
+	var up = String(code).toUpperCase();
+	if(cardById[up]) return cardById[up];
+	var a = artIndex[up];
+	return a && cardById[a[0]] ? withArt(cardById[a[0]], a[1]) : null;
+}
+
+// 預覽大圖的點擊：有異圖就開選擇視窗，沒有就照舊直接加入
+function onBigPicClick()
+{
+	var c = previewCard;
+	if(!c) return;
+	var base = cardById[c[ID]];
+	if(!base) return;
+	if(artsOf(base).length < 2) { addDeck({ alt: c[ID], art: c[ART] }); return; }
+	openArtPicker(base, previewSlot);
+}
+
+// 牌組的卡：點擊 = 移除；ALT＋點擊 = 替換這一張的卡圖
+function onSlotClick(e, zone, idx)
+{
+	if(e && e.altKey)
+	{
+		var arr = zoneArr(zone);
+		if(idx < arr.length)
+		{
+			var base = cardById[arr[idx][ID]];
+			if(base && artsOf(base).length > 1) openArtPicker(base, { zone: zone, idx: idx });
+			else toast(LANG == "en" ? "This card has no alternate art" : "這張卡沒有異圖");
+		}
+		return;
+	}
+	delDeck(zone, idx);
+}
+
+function openArtPicker(base, slot)
+{
+	closeArtPicker();
+	var cur = slot && slot.idx < zoneArr(slot.zone).length ? artId(zoneArr(slot.zone)[slot.idx]) : null;
+	var land = isLandscape(base);
+	var w = land ? 252 : 180, h = land ? 180 : 252;
+	var s = "<div style='color:#ddd;font-size:14px;margin-bottom:12px;text-align:center;'><b>" + escapeHtml(fullName(base)) + "</b><br>" +
+		(slot ? T("art_replace") : T("art_add")) + T("art_close") + "</div>" +
+		"<div style='display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:1200px;'>";
+	artsOf(base).forEach(function(a) {
+		var src = IMG_BASE + (LANG == "en" ? a.en : a.zh) + "?accountingTag=RB&fm=webp&q=85&w=" + (land ? 600 : 420);
+		s += "<div style='text-align:center;color:#eee;font-size:12px;'>" +
+			"<img src='" + src + "' width='" + w + "' height='" + h + "' data-art='" + escapeHtml(a.id) + "' style='cursor:pointer;border-radius:10px;" +
+			(a.id == cur ? "outline:4px solid #ffb300;outline-offset:2px;" : "") + "'><br>" + escapeHtml(a.id) + (a.id == base[ID] ? (LANG == "en" ? " (regular)" : "（一般版）") : "") + "</div>";
+	});
+	var ov = document.createElement("div");
+	ov.id = "artPicker";
+	ov.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:5000;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px 12px;box-sizing:border-box;";
+	ov.innerHTML = s + "</div>";
+	ov.addEventListener("click", function(e) {
+		var art = e.target && e.target.getAttribute ? e.target.getAttribute("data-art") : null;
+		closeArtPicker();
+		if(!art) return;
+		if(slot) setSlotArt(slot, base, art);
+		else addDeck({ alt: base[ID], art: art });
+	});
+	document.body.appendChild(ov);
+}
+
+function closeArtPicker()
+{
+	var el = document.getElementById("artPicker");
+	if(el) el.parentNode.removeChild(el);
+}
+
+document.addEventListener("keydown", function(e) { if(e.key === "Escape") closeArtPicker(); });
+
+function setSlotArt(slot, base, art)
+{
+	var arr = zoneArr(slot.zone);
+	if(slot.idx >= arr.length || arr[slot.idx][ID] != base[ID]) return;
+	arr[slot.idx] = withArt(base, art);
+	showAlldeck();
+	var img = document.getElementById(slot.zone + "_" + slot.idx);
+	if(img && !bigPicLocked) onmouseShow(img, "deck");
+}
+
+/* ========================================================= */
 /*  Deck code / save / load                                   */
 /* ========================================================= */
 
 function buildCode()
 {
-	var ids = function(arr) { return arr.map(function(c) { return c[ID]; }); };
+	var ids = function(arr) { return arr.map(artId); };
 	return ["legend"].concat(ids(legendArr)).join(",") + "\n" +
 		["battlefield"].concat(ids(bfArr)).join(",") + "\n" +
 		["rune"].concat(ids(runeArr)).join(",") + "\n" +
@@ -1236,10 +1386,10 @@ function parseCode(text)
 	{
 		var parts = lines[i].split(",").map(function(x) { return x.trim(); }).filter(function(x) { return x != ""; });
 		if(parts.length == 0) continue;
-		if(!cardById[parts[0].toUpperCase()]) parts.shift();	// header (legend / battlefield / rune / main)
+		if(!findCodeCard(parts[0])) parts.shift();	// header (legend / battlefield / rune / main)
 		for(var j = 0; j < parts.length; j++)
 		{
-			var c = cardById[parts[j].toUpperCase()];
+			var c = findCodeCard(parts[j]);
 			var z = c ? zoneOf(c) : null;
 			if(!z) { r.unknown.push(parts[j]); continue; }
 			r[z].push(c);
@@ -1526,6 +1676,10 @@ function showVersion()
 	var str = "";
 	str += "符文戰場 Riftbound Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
+	str += "\n";
+	str += "20261130 v1.01\n";
+	str += "1.新增異圖切換：點預覽大圖選卡圖加入牌組（預覽牌組的卡時改為替換），牌組中 ALT＋點卡也可替換；牌組代碼記錄異圖卡號（例：OGN-007a、SFD-227*、VEN-SP3）。異圖資料 js/alt_arts.js：210 張卡、305 種異圖\n";
+	str += "2.Comment 欄新增「更新」按鈕，按下才儲存並顯示結果（取消離開輸入框時自動存檔）\n";
 	str += "\n";
 	str += "20261103 v1.00\n";
 	str += "1.First release.\n";
