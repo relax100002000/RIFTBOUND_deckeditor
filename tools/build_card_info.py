@@ -51,7 +51,7 @@ out.append("""/*
 	source: https://playriftbound.com/zh-tw/card-gallery/ (__NEXT_DATA__, zh_TW + en_US)
 	fetched: %s (%d cards; 異圖 a / * / SP / 超框號碼不收，同名同類卡以最早系列的一般版為準)
 	regenerate: tools/scrape_riftbound_console.js -> tools/riftbound_cards.json -> python tools/build_card_info.py
-	官網目前只有 OGN / OGS / SFD 有繁中資料，UNL / VEN / RAD 為英文；英文名・能力・卡圖另存 (語言切換用)
+	繁中資料的系列見 ENV_SETS.zh (build 時自動判定)，其餘系列為英文；英文名・能力・卡圖另存 (語言切換用)
 */
 
 const ID = 0;		// 卡號 (OGN-001 / UNL-T01 / OGN-007 ...)
@@ -96,7 +96,7 @@ const ENV_SETS = {
 };
 
 // 禁止卡 (官方 Rules Hub「Constructed Format Legality」https://playriftbound.com/en-us/rules-hub/ ，公告時手動更新)
-const BAN_LIST_DATE = "2026-09-18";
+const BAN_LIST_DATE = "2026-11-23";
 const BAN_LIST = [
 	"SFD-122",	// 打擊宣言 Called Shot
 	"OGN-110",	// 艾克 - 回溯 Ekko, Recurrent
@@ -105,11 +105,21 @@ const BAN_LIST = [
 	"OGN-182",	// 廢物利用 Scrapheap
 	"OGN-177",	// 匿蹤追獵者 Stealthy Pursuer
 	"OGN-183",	// 卡牌騙術 Stacked Deck
+	"RAD-043",	// Riven, Broken Blade (2026-11-23)
+	"OGN-077",	// 中婭沙漏 Zhonya's Hourglass (2026-11-23)
+	"SFD-048",	// 星角獸牧人 Stellacorn Herder (2026-11-23)
+	"OGN-194",	// 夜曲 - 夢魘 Nocturne, Horrifying (2026-11-23)
+	"OGN-195",	// 割魂手喇煞 Rhasa the Sunderer (2026-11-23)
+	"OGN-026",	// 布琳希爾．雷霆之歌 Brynhir Thundersong (2026-11-23)
+	"OGN-160",	// 耀眼極光 Dazzling Aurora (2026-11-23)
+	"OGN-242",	// 誘餌鉤 Baited Hook (2026-11-23)
 	"OGN-290",	// 競技場之巔 The Arena's Greatest (戰場)
 	"OGN-276",	// 登峰之路 Aspirant's Climb (戰場)
 	"OGN-292",	// 夢境之樹 The Dreaming Tree (戰場)
 	"OGN-284",	// 力量方尖碑 Obelisk of Power (戰場)
-	"OGN-285"	// 掠奪者船頭 Reaver's Row (戰場)
+	"OGN-285",	// 掠奪者船頭 Reaver's Row (戰場)
+	"UNL-215",	// 燦星之泉 Star Spring (戰場, 2026-11-23)
+	"SFD-207"	// 神皇座台 Emperor's Dais (戰場, 2026-11-23)
 ];
 // 2v2 Constructed 另外禁止 (BAN_LIST 也適用 2v2)
 const BAN_LIST_2V2 = [

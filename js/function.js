@@ -1680,8 +1680,12 @@ function showVersion()
 	str += "符文戰場 Riftbound Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
+	str += "20261217 v1.02\n";
+	str += "1.卡片資料更新 (2026-12-17)：潛能怒放 (UNL) 改為繁中，中文版環境 = " + ENV_SETS.zh.join("/") + "\n";
+	str += "2.禁卡表更新為 " + BAN_LIST_DATE + " 版 (Standard " + BAN_LIST.length + " 張)\n";
+	str += "\n";
 	str += "20261130 v1.01\n";
-	str += "1.新增異圖切換：點預覽大圖選卡圖加入牌組（預覽牌組的卡時改為替換），牌組中 ALT＋點卡也可替換；牌組代碼記錄異圖卡號（例：OGN-007a、SFD-227*、VEN-SP3）。異圖資料 js/alt_arts.js：210 張卡、305 種異圖\n";
+	str += "1.新增異圖切換：點預覽大圖選卡圖加入牌組（預覽牌組的卡時改為替換），牌組中 ALT＋點卡也可替換；牌組代碼記錄異圖卡號（例：OGN-007a、SFD-227*、VEN-SP3）。異圖資料 js/alt_arts.js：210 張卡、304 種異圖\n";
 	str += "2.Comment 欄新增「更新」按鈕，按下才儲存並顯示結果（取消離開輸入框時自動存檔）\n";
 	str += "\n";
 	str += "20261103 v1.00\n";

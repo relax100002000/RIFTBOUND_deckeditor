@@ -24,18 +24,18 @@
 - 符文牌組 12 張
 - 戰場 3 張、同卡 1 張
 - 衍生物 (Token) 可搜尋但不能放進牌組
-- 禁止卡：依官方 [Rules Hub](https://playriftbound.com/en-us/rules-hub/)「Constructed Format Legality」（2026-09-18 版）標示，**只標示不阻擋**
-  - Standard（也適用 2v2）：紅色實線框＋加入時提示，共 12 張 — 打擊宣言 Called Shot、艾克－回溯 Ekko, Recurrent、達瑞文－征服勇士 Draven, Vanquisher、戰或逃 Fight or Flight、廢物利用 Scrapheap、匿蹤追獵者 Stealthy Pursuer、卡牌騙術 Stacked Deck；戰場 競技場之巔 The Arena's Greatest、登峰之路 Aspirant's Climb、夢境之樹 The Dreaming Tree、力量方尖碑 Obelisk of Power、掠奪者船頭 Reaver's Row
+- 禁止卡：依官方 [Rules Hub](https://playriftbound.com/en-us/rules-hub/)「Constructed Format Legality」（2026-11-23 版）標示，**只標示不阻擋**
+  - Standard（也適用 2v2）：紅色實線框＋加入時提示，共 22 張 — 打擊宣言 Called Shot、艾克－回溯 Ekko, Recurrent、達瑞文－征服勇士 Draven, Vanquisher、戰或逃 Fight or Flight、廢物利用 Scrapheap、匿蹤追獵者 Stealthy Pursuer、卡牌騙術 Stacked Deck、Riven, Broken Blade、中婭沙漏 Zhonya's Hourglass、星角獸牧人 Stellacorn Herder、夜曲－夢魘 Nocturne, Horrifying、割魂手喇煞 Rhasa the Sunderer、布琳希爾．雷霆之歌 Brynhir Thundersong、耀眼極光 Dazzling Aurora、誘餌鉤 Baited Hook；戰場 競技場之巔 The Arena's Greatest、登峰之路 Aspirant's Climb、夢境之樹 The Dreaming Tree、力量方尖碑 Obelisk of Power、掠奪者船頭 Reaver's Row、燦星之泉 Star Spring、神皇座台 Emperor's Dais
   - 2v2 Constructed 另禁：傳奇 無極劍聖 Master Yi, Wuju Bladesman（橘色虛線框）
   - 更新：改 `tools/build_card_info.py` 裡的 `BAN_LIST`／`BAN_LIST_2V2`／`BAN_LIST_DATE` 後重新執行（官方目前沒有限制卡制度）
 
 ## 資料
-- 卡片資料・卡圖：[符文戰場 卡牌圖集](https://playriftbound.com/zh-tw/card-gallery/)（2026-11-03 取得）
+- 卡片資料・卡圖：[符文戰場 卡牌圖集](https://playriftbound.com/zh-tw/card-gallery/)（2026-12-17 取得）
   - 起源 (OGN)、起源－試煉之地 (OGS)、鑄魂淬鍊 (SFD)、潛能怒放 (UNL)、血海深仇 (VEN)、熠耀光彩 (RAD)：1408 筆 → 1103 種
-  - 官網繁中版目前只有 OGN／OGS／SFD 是中文，UNL／VEN／RAD 的卡名、能力與卡圖都是英文（中文模式下這三彈仍顯示英文）
-  - 英文名・英文能力・英文卡圖取自官網 en-us 卡牌圖集；英文版缺一般版時（目前 SFD-054 賈克斯）改用同號異圖的英文資料
+  - 官網繁中版目前 OGN／OGS／SFD／UNL 是中文（中文版環境即這四彈），VEN／RAD 的卡名、能力與卡圖都是英文（中文模式下這兩彈仍顯示英文）
+  - 英文名・英文能力・英文卡圖取自官網 en-us 卡牌圖集；英文版缺一般版時改用同號異圖的英文資料（2026-11 曾缺 SFD-054 賈克斯，2026-12 已補上）
   - 異圖（卡號帶 a／*／SP、或超過系列總數的超框號碼）不另收成一張卡；同名同類卡（例：符文、重印卡）以最早系列的一般版為準，收錄系列合併顯示
-  - 異圖另存在 `js/alt_arts.js`：210 張卡、305 種異圖（含其他系列卡圖不同的重印版），中英文卡圖分開記錄
+  - 異圖另存在 `js/alt_arts.js`：210 張卡、304 種異圖（含其他系列卡圖不同的重印版），中英文卡圖分開記錄
   - 官網有 11 張 RAD 卡沒有標示流派（RAD-006/009/022/026/041/047/049/104/121/123/134），顯示為「未標示」，篩選時不會被流派條件排除
 - 卡圖直接外連官方圖床 `cmsassets.rgpub.io`；讀不到時自動改用文字卡圖
 - 更新資料：
@@ -43,6 +43,10 @@
   2. 放到 `tools/`，執行 `python tools/build_card_info.py` 產生 `js/card_info.js` 與 `js/alt_arts.js`
 
 ## Release note
+20261217 v1.02
+1. 卡片資料更新（2026-12-17）：潛能怒放 (UNL) 改為繁中卡名・能力・卡圖，中文版環境變為 OGN／OGS／SFD／UNL；官網另修正部分卡片的流派、文字與卡圖
+2. 禁卡表更新為 2026-11-23 版：Standard 新增 8 張卡＋2 張戰場（共 22 張）
+
 20261130 v1.01
 1. 新增異圖切換：點預覽大圖選卡圖加入牌組（預覽牌組的卡時改為替換），牌組中 ALT＋點卡也可替換；牌組代碼記錄異圖卡號（例：OGN-007a、SFD-227*、VEN-SP3）。異圖資料 js/alt_arts.js：210 張卡、305 種異圖
 2. Comment 欄新增「更新」按鈕，按下才儲存並顯示結果（取消離開輸入框時自動存檔）
