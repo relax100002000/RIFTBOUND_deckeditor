@@ -1680,6 +1680,9 @@ function showVersion()
 	str += "符文戰場 Riftbound Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
+	str += "20261222 v1.03\n";
+	str += "1.新增 search/ 卡片搜尋頁 (可安裝成 App)，含組牌列：牌組與 index.html 共用 (RBDeckNameList)，點卡加入／長按看詳細／長按牌組內的卡換異圖，匯出顯示 Deck Code\n";
+	str += "\n";
 	str += "20261217 v1.02\n";
 	str += "1.卡片資料更新 (2026-12-17)：潛能怒放 (UNL) 改為繁中，中文版環境 = " + ENV_SETS.zh.join("/") + "\n";
 	str += "2.禁卡表更新為 " + BAN_LIST_DATE + " 版 (Standard " + BAN_LIST.length + " 張)\n";
