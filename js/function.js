@@ -42,8 +42,7 @@ var LANG = "zh";
 try { if(localStorage.getItem(LANG_KEY) == "en") LANG = "en"; } catch(e) {}
 
 // 環境 (卡池): "en" = 英文版 (全系列) / "zh" = 中文版 (ENV_SETS.zh)
-var ENV = "en";
-try { if(localStorage.getItem(ENV_KEY) == "zh") ENV = "zh"; } catch(e) {}
+var ENV = "zh";   // 只收錄繁中卡池，環境固定為 zh
 
 const I18N = {
 	zh: {
@@ -1679,6 +1678,9 @@ function showVersion()
 	var str = "";
 	str += "符文戰場 Riftbound Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
+	str += "\n";
+	str += "20261222 v1.04\n";
+	str += "1.只收錄繁中卡池：移除英文版專屬系列 VEN／RAD (1103 → 769 種)，拿掉中文版／英文版環境切換，保留 EN／中文語言切換\n";
 	str += "\n";
 	str += "20261222 v1.03\n";
 	str += "1.新增 search/ 卡片搜尋頁 (可安裝成 App)，含組牌列：牌組與 index.html 共用 (RBDeckNameList)，點卡加入／長按看詳細／長按牌組內的卡換異圖，匯出顯示 Deck Code\n";
