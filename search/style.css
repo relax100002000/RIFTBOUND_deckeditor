@@ -178,3 +178,5 @@ body.dockOpen{padding-bottom:72vh}
 .ic-might{background:#c27c0e;color:#fff !important;border-radius:3px}
 .ic-exhaust{background:#607d8b;color:#fff !important}
 .kw{font-weight:bold;color:#1565c0}
+/* 手機：牌組列展開時縮小高度，避免擋住卡片庫 */
+@media (max-width:700px),(max-height:520px){#dockPanel{max-height:36vh}body.dockOpen{padding-bottom:calc(36vh + 56px)}}

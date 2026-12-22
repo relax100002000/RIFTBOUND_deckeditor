@@ -41,6 +41,9 @@
   2. 放到 `tools/`，執行 `python tools/build_card_info.py` 產生 `js/card_info.js` 與 `js/alt_arts.js`
 
 ## Release note
+20261222 v1.05
+1.手機版：牌組列展開時縮小高度，不再擋住卡片庫
+
 20261222 v1.04
 1. 只收錄繁中卡池：卡表移除英文版專屬系列血海深仇 (VEN)、熠耀光彩 (RAD)（1103 → 769 種，異圖 210 → 146 張卡）；收錄系列只留 OGN／OGS／SFD／UNL
 2. 拿掉「中文版／英文版環境」切換（卡池固定為繁中），保留「🌐 EN／中文」語言切換；search/ 搜尋頁同步只含繁中卡池

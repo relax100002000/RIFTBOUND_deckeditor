@@ -1679,7 +1679,9 @@ function showVersion()
 	str += "符文戰場 Riftbound Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
 	str += "\n";
-	str += "20261222 v1.04\n";
+	str += "20261222 v1.05\n";
+	str += "1.手機版牌組列展開時縮小高度\n";
+	str += "\n20261222 v1.04\n";
 	str += "1.只收錄繁中卡池：移除英文版專屬系列 VEN／RAD (1103 → 769 種)，拿掉中文版／英文版環境切換，保留 EN／中文語言切換\n";
 	str += "\n";
 	str += "20261222 v1.03\n";
