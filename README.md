@@ -41,6 +41,9 @@
   2. 放到 `tools/`，執行 `python tools/build_card_info.py` 產生 `js/card_info.js` 與 `js/alt_arts.js`
 
 ## Release note
+20261223 v1.06
+1.search/ 卡片搜尋頁：卡片詳細頁可左右滑切換上一張／下一張(往左滑＝下一張、往右滑＝上一張；短距離、上下或斜向滑動不會切換)
+
 20261222 v1.05
 1.手機版：牌組列展開時縮小高度，不再擋住卡片庫
 
