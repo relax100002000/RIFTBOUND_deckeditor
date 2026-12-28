@@ -41,6 +41,9 @@
   2. 放到 `tools/`，執行 `python tools/build_card_info.py` 產生 `js/card_info.js` 與 `js/alt_arts.js`
 
 ## Release note
+20261228 v1.09
+1.search/：黑暗模式下卡片資料表內的按鈕（如「列出專用卡」「關聯卡」）看不到字，改為淺色底深色字
+
 20261228 v1.08
 1.禁限卡外框統一樣式（禁止＝紅色實線、2v2 禁止＝橘色虛線）；search/ 外框樣式統一
 
