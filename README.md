@@ -41,6 +41,9 @@
   2. 放到 `tools/`，執行 `python tools/build_card_info.py` 產生 `js/card_info.js` 與 `js/alt_arts.js`
 
 ## Release note
+20261228 v1.08
+1.禁限卡外框統一樣式（禁止＝紅色實線、2v2 禁止＝橘色虛線）；search/ 外框樣式統一
+
 20261224 v1.07
 1.search/：卡圖讀取失敗時自動重試（隔 1.5／4／8 秒，仍失敗則捲回畫面時再試），修正手機快速滑動時部分卡圖讀不出來
 
