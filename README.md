@@ -41,6 +41,9 @@
   2. 放到 `tools/`，執行 `python tools/build_card_info.py` 產生 `js/card_info.js` 與 `js/alt_arts.js`
 
 ## Release note
+20261230 v1.10
+1.search/：卡圖依捲動位置優先讀取（進入畫面才讀，快速捲過還沒讀完的卡圖會取消，讓頻寬留給目前看得到的卡）
+
 20261228 v1.09
 1.search/：黑暗模式下卡片資料表內的按鈕（如「列出專用卡」「關聯卡」）看不到字，改為淺色底深色字
 
