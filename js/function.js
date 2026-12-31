@@ -41,8 +41,8 @@ const COST_MAX_BUCKET = 8;	// 8+
 var LANG = "zh";
 try { if(localStorage.getItem(LANG_KEY) == "en") LANG = "en"; } catch(e) {}
 
-// 環境 (卡池): "en" = 英文版 (全系列) / "zh" = 中文版 (ENV_SETS.zh)
-var ENV = "zh";   // 只收錄繁中卡池，環境固定為 zh
+// 環境 (卡池) 跟著語言：中文 = 中文版 (ENV_SETS.zh)、EN = 英文版 (全系列)
+var ENV = LANG;
 
 const I18N = {
 	zh: {
@@ -332,7 +332,7 @@ function applyLangStatic()
 	var loc = LANG == "en" ? "en-us" : "zh-tw";
 	$("#linkOfficial").attr("href", "https://playriftbound.com/" + loc + "/").text(LANG == "en" ? "Riftbound" : "符文戰場 Riftbound");
 	$("#linkGallery").attr("href", "https://playriftbound.com/" + loc + "/card-gallery/").text(LANG == "en" ? "Card Gallery" : "卡牌圖集");
-	$("#langToggle").text(LANG == "en" ? "🌐 中文" : "🌐 EN");
+	$("#langToggle").text(LANG == "en" ? "🌐 中文" : "🌐 EN").attr("title", LANG == "en" ? "切換為中文（卡池：中文版 " + ENV_SETS.zh.join("/") + "）" : "Switch to English (card pool: all sets)");
 	$("#envToggle").text(T(ENV == "zh" ? "env_btn_zh" : "env_btn_en")).attr("title", T("env_title", { zh: ENV_SETS.zh.join("/") }));
 	document.title = LANG == "en" ? "Riftbound Deck Builder" : "符文戰場 Riftbound Deck Builder";
 }
@@ -340,11 +340,12 @@ function applyLangStatic()
 function toggleLang()
 {
 	LANG = (LANG == "en") ? "zh" : "en";
+	ENV = LANG;	// 卡池跟著語言切換
 	try { localStorage.setItem(LANG_KEY, LANG); } catch(e) {}
 	applyLangStatic();
 	buildSelectOptions();
 	rebuildChartLabels();
-	showrdeck();
+	search();
 	showAlldeck();
 	// 預覽中的卡也一起切換
 	var id = $("#big_pic").attr("alt");
@@ -1678,6 +1679,9 @@ function showVersion()
 	var str = "";
 	str += "符文戰場 Riftbound Deck Builder\n";
 	str += "(based on WIXOSS_deckeditor by ZZZ)\n";
+	str += "\n";
+	str += "20261231 v1.12\n";
+	str += "1.卡池跟著語言切換：中文＝中文版卡池 (" + ENV_SETS.zh.join("/") + ")，EN＝英文版卡池 (全部系列)；恢復收錄 VEN／RAD\n";
 	str += "\n";
 	str += "20261222 v1.05\n";
 	str += "1.手機版牌組列展開時縮小高度\n";

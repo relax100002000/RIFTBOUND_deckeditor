@@ -41,6 +41,9 @@ function imgUrl(file, landscape, big, rotate){
 }
 function thumb(c){ return imgUrl(cFile(c), isLandscape(c), false, true); }
 function isBanned(c){ return BAN_LIST.indexOf(c[ID]) != -1; }
+// 卡池跟著語言：中文＝中文版卡池（ENV_SETS.zh 的系列），EN＝全部系列
+function inPool(c){ return lang() == 'en' || c[SETS].split(',').some(function(s){ return ENV_SETS.zh.indexOf(s) != -1; }); }
+function poolSize(){ return cardData.filter(inPool).length; }
 function isBanned2v2(c){ return BAN_LIST_2V2.indexOf(c[ID]) != -1; }
 function costBucket(c){ if(c[ENERGY] === '') return []; var n = parseInt(c[ENERGY], 10); return [n >= 9 ? '9+' : String(n)]; }
 
@@ -90,6 +93,10 @@ var FACETS = [
 	{key:'usable', label:'目前傳奇', values:['usable'], labelOf:function(){ return '只顯示目前傳奇可用的卡'; }},
 	{key:'set', label:'系列', values: ordered(PRODUCT_LIST.map(function(p){ return p[0]; }), allValues('set')), labelOf:function(v){ return esc(v) + (SET_NAME[v] ? ' <small>' + esc(SET_NAME[v]) + '</small>' : ''); }}
 ];
+(function(){
+	var f = facet('set'), all = f.values;
+	Object.defineProperty(f, 'values', { get: function(){ return lang() == 'en' ? all : all.filter(function(s){ return ENV_SETS.zh.indexOf(s) != -1; }); } });
+})();
 /* ===== 稀有度（只在搜尋頁）：沒勾＝每張卡只顯示最低版本（同原本）；勾了＝搜尋結果改列出所選稀有度的各個版本（異圖各自一格） ===== */
 function variantsOf(c){
 	// 異圖（ALT_ARTS）沒有稀有度資料（官網有、但 scraper 沒存），不列入稀有度模式；只看基本卡的稀有度
@@ -305,6 +312,7 @@ function compute(){
 	counts = {}; FACETS.forEach(function(f){ counts[f.key] = {}; });
 	function add(f, x){ if(f.range || !x.v[f.key]) return; x.v[f.key].forEach(function(v){ counts[f.key][v] = (counts[f.key][v] || 0) + 1; }); }
 	CARDS.forEach(function(x){
+		if(!inPool(x.c)) return;
 		if(terms.length && !textPass(x, terms, comments)) return;
 		var fails = [];
 		for(var i = 0; i < act.length && fails.length < 2; i++) if(!facetPass(act[i], x)) fails.push(act[i]);
@@ -393,7 +401,7 @@ function run(keepScroll){
 	shown = 0;
 	el('grid').innerHTML = results.length ? '' : '<div class="empty">沒有符合條件的卡片</div>';
 	renderMore();
-	el('count').textContent = results.length + ' / ' + cardData.length + ' 張';
+	el('count').textContent = results.length + ' / ' + poolSize() + ' 張';
 	el('count2').textContent = results.length;
 	el('sort').value = state.sort; el('dir').textContent = state.dir > 0 ? '↑' : '↓';
 	renderActive();
@@ -451,7 +459,7 @@ window.addEventListener('popstate', closeTop);
 document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', function(){ if(openStack.length) history.back(); }); });
 
 function applyLang(){ document.querySelectorAll('#langSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.lang == lang()); }); }
-document.querySelectorAll('#langSeg button').forEach(function(b){ b.addEventListener('click', function(){ localStorage.setItem(LANG_KEY, b.dataset.lang); applyLang(); run(true); }); });
+document.querySelectorAll('#langSeg button').forEach(function(b){ b.addEventListener('click', function(){ localStorage.setItem(LANG_KEY, b.dataset.lang); applyLang(); var sv = facet('set').values; state.sel.set = state.sel.set.filter(function(x){ return sv.indexOf(x) != -1; }); run(true); renderDock(); }); });
 function applyTheme(){ var t = localStorage.getItem(THEME_KEY); if(t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 el('themeBtn').addEventListener('click', function(){
 	var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme == 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -597,6 +605,7 @@ var GAME = {
 		return null;
 	},
 	check: function(c, z){
+		if(!inPool(c)) return '中文版卡池未收錄（' + c[SETS] + '），切換 EN 可使用全部系列';
 		if(z == 'g') return '';
 		if(deck[z].length >= GAME.ZMAX[z]) return GAME.ZLABEL[z] + '已滿（' + GAME.ZMAX[z] + ' 張）';
 		var same = deck[z].filter(function(e){ return e.c[ID] == c[ID]; }).length;
@@ -689,7 +698,8 @@ function refreshBadges(){
 
 function renderDock(){
 	el('dockName').textContent = (deck.name || '（未命名）') + (deck.dirty ? ' *' : '');
-	el('dockCounts').textContent = ZONES.map(function(z){ return deck[z].length + '/' + ZMAX[z]; }).join('　');
+	var outN = ZONES.reduce(function(t, z){ return t + deck[z].filter(function(e){ return !inPool(e.c); }).length; }, 0);
+	el('dockCounts').textContent = ZONES.map(function(z){ return deck[z].length + '/' + ZMAX[z]; }).join('　') + (outN ? '　⚠環境外 ' + outN : '');
 	if(!el('dockPanel').classList.contains('open')) return;
 	var names = readNames();
 	el('deckSel').innerHTML = '<option value="">（目前工作中的牌組）</option>' + names.map(function(n){ return '<option value="' + esc(n) + '"' + (n == deck.name ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
@@ -699,7 +709,7 @@ function renderDock(){
 		deck[z].forEach(function(e, i){ var k = codeId(e), g = groups[groups.length - 1]; if(g && g.k == k) g.n++; else groups.push({k: k, e: e, i: i, n: 1}); });
 		html += '<div class="dzone"><h4>' + ZLABEL[z] + ' <span>' + deck[z].length + ' / ' + ZMAX[z] + '</span></h4><div class="dgrid">' +
 			(groups.length ? groups.map(function(g){
-				return '<div class="dcard"><img loading="lazy" src="' + esc(GAME.entrySrc(g.e)) + '" alt="" data-z="' + z + '" data-i="' + g.i + '" data-key="' + esc(g.k) + '">' +
+				return '<div class="dcard' + (inPool(g.e.c) ? '' : ' outpool') + '"' + (inPool(g.e.c) ? '' : ' title="中文版卡池未收錄（' + esc(g.e.c[SETS]) + '）"') + '><img loading="lazy" src="' + esc(GAME.entrySrc(g.e)) + '" alt="" data-z="' + z + '" data-i="' + g.i + '" data-key="' + esc(g.k) + '">' +
 					(g.n > 1 ? '<span class="inDeck">×' + g.n + '</span>' : '') +
 					'<div class="dbtn"><button data-dm="' + z + ':' + g.i + '">−</button><button data-dp="' + z + ':' + g.i + '">＋</button></div></div>';
 			}).join('') : '<div class="note">尚無卡片</div>') + '</div></div>';

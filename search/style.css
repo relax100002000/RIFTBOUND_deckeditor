@@ -148,6 +148,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 46px)}
 .dcard{position:relative;background:var(--surface);border-radius:6px;overflow:hidden}
 .dcard img{display:block;width:100%;aspect-ratio:63/88;object-fit:contain;background:var(--surface2)}
 .dcard .dbtn{display:flex}
+.dcard.outpool img{outline:3px dashed #1e88e5;outline-offset:-3px;opacity:.55}
 .dcard .dbtn button{flex:1;border:0;background:var(--surface2);padding:3px 0;font-size:14px;cursor:pointer}
 .dcard .dbtn button+button{border-left:1px solid var(--border)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw;text-align:center}

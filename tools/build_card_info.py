@@ -5,7 +5,7 @@ tools/riftbound_cards.json  ->  js/card_info.js
 riftbound_cards.json 由 tools/scrape_riftbound_console.js 在官網卡牌圖集頁
 (https://playriftbound.com/zh-tw/card-gallery/) 的 Console 產生。
 
-usage:  python tools/build_card_info.py   (js/card_info.js + js/alt_arts.js)；只收錄繁中卡池
+usage:  python tools/build_card_info.py   (js/card_info.js + js/alt_arts.js)；收錄全部系列，卡池依語言切換 (ENV_SETS)
 """
 import json, os, sys
 
@@ -42,11 +42,7 @@ for sid in SET_ORDER:
 present_sets = [s for s in SET_ORDER if any(r[0].startswith(s + "-") for r in rows)]
 print("zh env sets:", zh_sets)
 
-# 只收錄繁中卡池：移除沒有任何繁中系列的卡 (英文版專屬系列)，收錄系列只留繁中系列
-rows = [r for r in rows if any(x in zh_sets for x in r[14].split(","))]
-for r in rows:
-    r[14] = ",".join(x for x in r[14].split(",") if x in zh_sets)
-present_sets = [s for s in present_sets if s in zh_sets]
+# 收錄全部系列；中文 (zh) 只用 zh_sets 的卡，英文 (en) 用全部 (index.html / search/ 依語言切換卡池)
 ids = [r[0] for r in rows]
 
 def js(s):
@@ -91,10 +87,12 @@ const PRODUCT_LIST = [
 	["OGN", "起源", "Origins"],
 	["OGS", "起源－試煉之地", "Proving Grounds"],
 	["SFD", "鑄魂淬鍊", "Spiritforged"],
-	["UNL", "潛能怒放", "Unleashed"]
+	["UNL", "潛能怒放", "Unleashed"],
+	["VEN", "血海深仇", "Vendetta"],
+	["RAD", "熠耀光彩", "Radiance"]
 ];
 
-// 卡池：只收錄繁中官網已有中文資料的系列 (build 時自動判定)；en 與 zh 相同 (已無英文版專屬系列)
+// 卡池 (依語言)：中文 = 繁中官網已有中文資料的系列 (build 時自動判定)，英文 = 全部系列
 const ENV_SETS = {
 	zh: %s,
 	en: %s
